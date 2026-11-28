@@ -1,5 +1,6 @@
 /* Lógica pura del horario: eventos a dibujar, choques y huecos para soltar.
  * Compatible con el formato del store que usa el diseño anterior. */
+import { normalizeDay } from "@/utils/days.js";
 import { DAYS, subjectColor } from "@/design";
 
 export const BLOCK_COLOR = "#8e8e93";
@@ -43,7 +44,7 @@ export function blockVisible(b, mode, index) {
 function groupEvents(g, kind = "class") {
   const out = [];
   (g.horarios || []).forEach((h, hi) => {
-    (h.dias || []).forEach((dia) => {
+    (h.dias || []).map(normalizeDay).forEach((dia) => {
       out.push({
         key: `${kind}-${g.codigoMateria}-${g.numeroGrupo}-${hi}-${dia}`,
         kind,
@@ -112,7 +113,11 @@ const overlaps = (a, b) => a.dia === b.dia && a.inicio < b.fin && b.inicio < a.f
 
 function slotsOf(grupo) {
   return (grupo.horarios || []).flatMap((h) =>
-    (h.dias || []).map((dia) => ({ dia, inicio: Number(h.horaInicio), fin: Number(h.horaFin) })),
+    (h.dias || []).map((dia) => ({
+      dia: normalizeDay(dia),
+      inicio: Number(h.horaInicio),
+      fin: Number(h.horaFin),
+    })),
   );
 }
 
@@ -163,7 +168,10 @@ export function summarizeGroup(grupo) {
   };
   return (grupo.horarios || [])
     .map((h) => {
-      const dias = (h.dias || []).map((d) => short[d] || d).join(" y ");
+      const dias = (h.dias || [])
+        .map(normalizeDay)
+        .map((d) => short[d] || d)
+        .join(" y ");
       return `${dias} ${h.horaInicio}:00–${h.horaFin}:00`;
     })
     .join(" · ");

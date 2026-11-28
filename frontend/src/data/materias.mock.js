@@ -25,13 +25,19 @@ export const MOCK_DATA = {
       grupos: [
         grupo(1, 24, "Ana Torres", [
           horario(["Lunes", "Miércoles"], 7, 9, "Bloque 12-201"),
-          horario(["Viernes"], 7, 8, "Bloque 12-201"),
+          horario(["Viernes"], 6, 8, "Bloque 12-201"),
         ]),
         grupo(2, 12, "Carlos Mejia", [
           horario(["Martes", "Jueves"], 10, 12, "Bloque 5-304"),
         ]),
         grupo(3, 0, "Laura Rios", [
           horario(["Lunes", "Miércoles"], 14, 16, "Bloque 12-202"),
+        ]),
+        grupo(4, 13, "Carlos Mejia 2", [
+          horario(["Martes", "Jueves"], 10, 12, "Bloque 5-304"),
+        ]),
+        grupo(5, 10, "Laura Rios 2", [
+          horario(["Lunes", "Miércoles"], 6, 16, "Bloque 12-202"),
         ]),
       ],
     },

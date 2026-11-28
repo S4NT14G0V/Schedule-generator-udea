@@ -1,4 +1,5 @@
 /* Filtros del sidebar completo (exploración). Sin estado: reciben materias y filtros. */
+import { normalizeDay } from "@/utils/days.js";
 import { isChosen } from "./shared.js";
 
 export const JORNADAS = [
@@ -27,7 +28,7 @@ export function filtersActive(f) {
 function groupFits(g, f) {
   const ranges = JORNADAS.filter((j) => f.jornadas.includes(j.value));
   return (g.horarios || []).every((h) => {
-    const daysOk = !f.dias.length || h.dias.every((d) => f.dias.includes(d));
+    const daysOk = !f.dias.length || h.dias.every((d) => f.dias.includes(normalizeDay(d)));
     const hoursOk =
       !ranges.length || ranges.some((j) => h.horaInicio >= j.min && h.horaFin <= j.max);
     return daysOk && hoursOk;

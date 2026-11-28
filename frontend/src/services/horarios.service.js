@@ -1,3 +1,4 @@
+import { normalizeDay } from "@/utils/days.js";
 import axios from "axios";
 
 /**
@@ -170,7 +171,7 @@ export class HorariosService {
         (grupo.horarios || []).some((horarioActual) =>
           horarioNuevo.dias.some(
             (dia) =>
-              horarioActual.dias.includes(dia) &&
+              horarioActual.dias.some((otro) => normalizeDay(otro) === normalizeDay(dia)) &&
               horarioNuevo.horaInicio < horarioActual.horaFin &&
               horarioActual.horaInicio < horarioNuevo.horaFin,
           ),

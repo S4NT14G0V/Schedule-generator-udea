@@ -1,3 +1,4 @@
+import { normalizeDay } from "@/utils/days.js";
 /* Paleta de materias: colores del sistema de Apple. El color identifica a la
  * materia; nunca se usa para texto largo, solo para la barra y el fondo suave. */
 export const SUBJECT_COLORS = [
@@ -24,7 +25,7 @@ export function subjectColor(code) {
   return SUBJECT_COLORS[Math.abs(hash) % SUBJECT_COLORS.length];
 }
 
-export const DAYS = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
+export { DAYS } from "@/utils/days.js";
 export const DAY_SHORT = {
   Lunes: "Lun",
   Martes: "Mar",
@@ -61,7 +62,7 @@ export function toEvents(grupos = []) {
   const events = [];
   grupos.forEach((g) => {
     (g.horarios || []).forEach((h, hi) => {
-      (h.dias || []).forEach((dia) => {
+      (h.dias || []).map(normalizeDay).forEach((dia) => {
         events.push({
           key: `${g.codigoMateria}-${g.numeroGrupo}-${hi}-${dia}`,
           codigo: g.codigoMateria,
