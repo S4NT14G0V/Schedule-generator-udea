@@ -80,17 +80,14 @@ npm run dev:backend
 
 ## Convenciones y Arquitectura de Código
 
-### Arquitectura Feature-First en el Frontend
-El frontend (`frontend/src/`) está organizado modularmente por dominios funcionales:
+### Arquitectura del Frontend
+El frontend (`frontend/src/`) separa el sistema de diseño de la aplicación:
 
-- `src/features/schedule/`: Componentes de la grilla de horarios, overlays de hover/drag, tooltip de materias, bloques manuales y exportación.
-- `src/features/sidebar/`: Barra de búsqueda, paginación alfabética A-Z, filtros avanzados (días, franjas, jornadas) y popovers de preferencias.
-- `src/features/subject/`: Tarjetas de materias, listas de grupos, cálculo de cupos y conflictos en tiempo real.
-- `src/features/auth/`: Pantalla de bienvenida con fondo interactivo Dither y selector de facultad/programa.
-- `src/features/mobile/`: Vistas y previsualizaciones compactas para dispositivos móviles.
-- `src/features/ui/`: Componentes atómicos reutilizables (Botones, Switches, Modales, Tooltips, Partículas).
+- `src/design/`: Sistema de diseño (estilo Apple, minimalista): tokens (`design.css`), componentes (botones, selectores, controles, avisos), modales y popovers "morph" e íconos. Todo se importa desde `@/design`. Guía: skill `new-design` (`.claude/skills/new-design/SKILL.md`).
+- `src/design/schedule/`: Piezas del dominio: la semana (`WeekGrid`), la materia con su popover de grupos y el paginador.
+- `src/app/`: La aplicación: inicio (facultad y programa), espacio de trabajo, barra lateral (buscar, opciones, filtros, perfil), exportación y lógica pura del horario.
 - `src/store/`: Estado global con Zustand estructurado en slices (`materias.slice.js`, `schedule.slice.js`, `ui.slice.js`).
-- `src/icons/`: Iconos SVG optimizados e independientes.
+- `src/stories/`: Historias de Storybook (`npm run storybook`): toda pieza nueva se prueba ahí primero.
 
 ### Estándares de Calidad
 Antes de realizar commits o proponer cambios, asegúrate de que el código cumpla con los estándares:

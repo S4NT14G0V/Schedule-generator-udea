@@ -33,26 +33,21 @@ Aplicación web moderna y de alto rendimiento para generar, personalizar y optim
 
 ## Estructura del Proyecto
 
-El proyecto sigue una arquitectura desacoplada basada en módulos de dominio (**Feature-First** en el frontend y **MVC/Service** en el backend):
+El proyecto sigue una arquitectura desacoplada con un sistema de diseño propio en el frontend y **MVC/Service** en el backend:
 
 ```
 Schedule-generator-udea/
 ├── frontend/                     # Aplicación de usuario (SPA con React + Vite)
 │   ├── src/
-│   │   ├── features/             # Módulos organizados por dominio funcional
-│   │   │   ├── auth/             # Fondo interactivo Dither, login y selección de programa
-│   │   │   ├── schedule/         # Grilla de horarios, overlays de hover/drop, toolbars y exportación
-│   │   │   ├── sidebar/          # Buscador, navegación A-Z, filtros avanzados y popovers
-│   │   │   ├── subject/          # Tarjetas de materias, grupos, cupos y cálculo de conflictos
-│   │   │   ├── mobile/           # Componentes adaptados para dispositivos móviles
-│   │   │   └── ui/               # Componentes atómicos base (Botones, Switches, Modales, Tooltips)
+│   │   ├── design/               # Sistema de diseño (tokens, componentes, morph, avisos, íconos)
+│   │   │   └── schedule/         # Semana, materia con popover de grupos, paginador
+│   │   ├── app/                  # Inicio, espacio de trabajo, barra lateral, exportación
 │   │   ├── store/                # Estado global centralizado con Zustand (Slices modulares)
 │   │   │   ├── materias.store.js
 │   │   │   └── slices/           # materias.slice, schedule.slice, ui.slice
 │   │   ├── services/             # Clientes HTTP y conexión con la API
 │   │   ├── data/                 # Dataset simulado (MOCK_DATA) para desarrollo offline
-│   │   ├── icons/                # Iconos SVG vectoriales optimizados
-│   │   └── index.css             # Configuración Tailwind CSS y temas de color
+│   │   └── stories/              # Historias de Storybook
 │   ├── .env.example              # Plantilla de variables de entorno para el frontend
 │   └── package.json
 │

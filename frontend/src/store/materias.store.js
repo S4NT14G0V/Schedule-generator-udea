@@ -35,7 +35,20 @@ export const useMateriasStore = create(
         horaMinima: state.horaMinima,
         evitarHuecos: state.evitarHuecos,
         darkTheme: state.darkTheme,
+        theme: state.theme,
+        accent: state.accent,
+        dragSubjects: state.dragSubjects,
+        dragBlocks: state.dragBlocks,
       }),
+      // Quien venía del diseño anterior con modo oscuro lo conserva.
+      merge: (persisted, current) => {
+        const p = persisted || {};
+        return {
+          ...current,
+          ...p,
+          theme: p.theme ?? (p.darkTheme ? "dark" : current.theme),
+        };
+      },
     },
   ),
 );
