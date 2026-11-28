@@ -240,11 +240,18 @@ const WeekGridComponent = forwardRef(function WeekGrid(
     const el = scrollRef.current;
     const measure = () => {
       const header = headerRef.current?.offsetHeight ?? 0;
+      // clientHeight incluye el relleno del contenedor: sin descontarlo, el contenido
+      // quedaba más alto que el espacio y aparecía la barra de desplazamiento sin motivo.
+      const cs = getComputedStyle(el);
+      const padding = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
       // Reserva espacio abajo para la etiqueta de la última hora.
-      setFillHeight(el.clientHeight - header - BOTTOM_GUTTER);
+      setFillHeight(el.clientHeight - padding - header - BOTTOM_GUTTER);
     };
     const ro = new ResizeObserver(measure);
     ro.observe(el);
+    // También el encabezado de días: su alto cambia al cargar la fuente y, si no se vuelve
+    // a medir, las horas quedan unos px más altas de lo que cabe (barra sin motivo).
+    if (headerRef.current) ro.observe(headerRef.current);
     return () => ro.disconnect();
   }, [fill]);
 

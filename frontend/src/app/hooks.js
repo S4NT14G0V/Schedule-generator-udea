@@ -174,6 +174,9 @@ export function useExportSchedule(ref) {
         return;
       }
       setExporting(true);
+      // Deja que el navegador pinte el indicador de carga antes de capturar: la captura
+      // bloquea el hilo principal y, sin esta pausa, el indicador no llegaba a verse.
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       try {
         const { default: html2canvas } = await import("html2canvas-pro");
         const background = getComputedStyle(el).backgroundColor || "#ffffff";

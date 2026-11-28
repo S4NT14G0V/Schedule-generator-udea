@@ -250,6 +250,15 @@ Todo `MorphDialogContent` con encabezado se puede arrastrar desde él (cursor de
 16. **Los eventos de un portal suben por el árbol de React.** Un clic en el velo de un modal
     llega a los `onPointerDown` de sus ancestros de React. Esos manejadores deben ignorar lo
     que no está en su DOM: `if (!e.currentTarget.contains(e.target)) return;`.
+17. **Trabajo pesado después del cierre.** Si elegir una opción dispara algo pesado (exportar,
+    capturar, cargar), arráncalo cuando el popover ya volvió al botón (`onArrive` de su
+    `MorphShared`, con un tiempo de respaldo). Si empieza al instante, traba el morph de cierre
+    y el botón cambia su contenido (ej. un indicador de carga) a mitad del viaje, estirado
+    sobre el panel. Lo que viaja (`MorphShared`) queda siempre montado; solo cambia lo de dentro.
+18. **Llenar el alto disponible:** al medir con `clientHeight`, descuenta el relleno del
+    contenedor y vuelve a medir cuando cambien las piezas fijas (ej. un encabezado que crece al
+    cargar la fuente). Si no, el contenido queda unos px más alto y aparece una barra de
+    desplazamiento sin motivo.
 
 ### 6.4 Tiempos
 
