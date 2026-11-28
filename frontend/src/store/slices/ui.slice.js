@@ -8,9 +8,10 @@ export const createUiSlice = (set) => ({
   setTheme: (theme) => set({ theme }),
   setAccent: (accent) => set({ accent }),
 
-  // Arrastrar (diseño nuevo): materias a la semana y bloques personales.
-  dragSubjects: true,
-  dragBlocks: true,
+  // Arrastrar (diseño nuevo): materias a la semana y bloques personales. Apagados por
+  // defecto; se encienden en Opciones › Horario › Arrastrar.
+  dragSubjects: false,
+  dragBlocks: false,
   setDragSubjects: (value) => set({ dragSubjects: !!value }),
   setDragBlocks: (value) => set({ dragBlocks: !!value }),
 

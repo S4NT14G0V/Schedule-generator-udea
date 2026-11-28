@@ -69,8 +69,8 @@ export function OptionsMorph({
   drag = {},
 }) {
   const { horaMinima = 6, onHoraMinima, evitarHuecos = false, onEvitarHuecos } = generation;
-  const { subjects: dragSubjects = true, onSubjects: onDragSubjects } = drag;
-  const { blocks: dragBlocks = true, onBlocks: onDragBlocks } = drag;
+  const { subjects: dragSubjects = false, onSubjects: onDragSubjects } = drag;
+  const { blocks: dragBlocks = false, onBlocks: onDragBlocks } = drag;
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState("horario");
   const active = filtersActive(filters);

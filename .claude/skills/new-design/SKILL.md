@@ -486,5 +486,5 @@ Ejemplo completo de todo lo anterior, en `frontend/src`:
 | Semana | `design/schedule/WeekGrid.jsx`: `fill` (las horas llenan el alto, mínimo 40 px), línea y etiqueta de la última hora con 12 px de margen, `tone="page"`, `dayLines={false}`, vista previa animada (§7.7), huecos para soltar, crear bloques arrastrando |
 | Exportar (PNG/PDF) | `app/ExportMorph.jsx` + `useExportSchedule` en `app/hooks.js` |
 | Lógica pura (eventos, choques, huecos) | `app/scheduleLogic.js` |
-| Estado | `store/` (zustand persistido: selección, modo, horarios, bloques, tema, acento, arrastre). Con `version` + `migrate` para cambiar valores guardados una sola vez (ej. encender el arrastre por defecto) |
+| Estado | `store/` (zustand persistido: selección, modo, horarios, bloques, tema, acento, arrastre). Con `version` + `migrate` para cambiar valores guardados una sola vez (ej. la v2 deja el arrastre de materias y los bloques personales apagados por defecto) |
 | Historias | `stories/` (Fundamentos, Componentes, Horario, Páginas/App) |

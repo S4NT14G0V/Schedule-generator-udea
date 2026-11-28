@@ -26,7 +26,7 @@ export function ManualSubject({ materia, props }) {
       open={open}
       onOpenChange={(next) => (next ? setOpen(true) : close())}
       placement={placement}
-      draggable={props.drag?.subjects !== false}
+      draggable={!!props.drag?.subjects}
       onDragStart={(e) => {
         e.dataTransfer.effectAllowed = "move";
         e.dataTransfer.setData("text/plain", String(materia.codigo));
