@@ -17,6 +17,14 @@ export const useMateriasStore = create(
     }),
     {
       name: "udea-schedule-store",
+      // v1: arrastrar materias y crear bloques encendidos por defecto para todos (también
+      // para quien los tenía apagados de antes). Después se respeta lo que cada uno elija.
+      version: 1,
+      migrate: (persisted, version) => {
+        const p = persisted || {};
+        if (version < 1) return { ...p, dragSubjects: true, dragBlocks: true };
+        return p;
+      },
       partialize: (state) => ({
         materias: state.materias,
         facultad: state.facultad,

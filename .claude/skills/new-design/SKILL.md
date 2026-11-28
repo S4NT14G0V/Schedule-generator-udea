@@ -278,6 +278,11 @@ cuando la caja llega.
 
 ### 7.1 Estructura
 
+- **Pantalla de entrada con identidad:** si la marca tiene una imagen o fondo propio (ej. un
+  fondo animado), va a un lado ocupando el espacio libre y el formulario en un panel fijo al
+  otro (480 px, fondo de página, borde fino), con el estilo de este sistema. En móvil, solo el
+  panel. El fondo propio puede salirse de la paleta: es contenido, no interfaz.
+
 - **Barra lateral + contenido.** La barra (360 px, borde derecho fino) lleva la lista y sus
   acciones; el contenido ocupa el resto, directo sobre la página (sin tarjeta).
 - **Cabeceras alineadas:** la barra de la lateral y la del contenido miden lo mismo (`h-14`) y
@@ -422,6 +427,11 @@ hacer) y error (mensaje + "Reintentar").
 - `role="radiogroup"`/`radio` para elegir una opción, `role="checkbox"` para marcar,
   `role="combobox"`/`listbox` en `Select`, `role="menu"` en `Menu`, `aria-pressed` en chips.
 - Foco visible con teclado (`:focus-visible` en `@layer base`).
+- **Cursor de mano en todo lo clicable** (`button`, `a[href]`, `label[for]` y roles `button`,
+  `option`, `radio`, `checkbox`, `switch`, `tab`, `combobox`…), con una regla en
+  `@layer base` de `design.css`: Tailwind v4 ya no la pone en los botones. Lo desactivado,
+  `not-allowed`. Las utilidades (`cursor-grab` en los agarres, `cursor-crosshair` para crear
+  arrastrando) ganan porque están en una capa posterior. No pongas `cursor-pointer` a mano.
 - Lo que solo se ve por color lleva texto `sr-only`.
 
 ## 10. Checklist antes de entregar
@@ -469,12 +479,12 @@ Ejemplo completo de todo lo anterior, en `frontend/src`:
 | Qué | Dónde |
 |---|---|
 | Entrada (`/`) y tema | `main.jsx`, `app/App.jsx`, script de `index.html` |
-| Inicio (facultad y programa) | `app/Onboarding.jsx` |
+| Inicio: fondo animado con dither a la izquierda (desde tablet; en móvil solo el panel) y panel de 480 px a la derecha con facultad y programa | `app/Onboarding.jsx`, `app/onboarding/DitherBackground.jsx` (+ `dither.js`; la firma "UdeA" usa Dancing Script, cargada en `index.html`) |
 | Espacio de trabajo: barra lateral + semana, móvil con selector flotante | `app/Workspace.jsx` |
 | Barra lateral: buscar, opciones (Horario / Filtros), limpiar, perfil | `app/sidebar/Sidebar.jsx`, `OptionsMorph.jsx`, `ProfileMorph.jsx`, `InlineSearch.jsx`, `PanelParts.jsx`, `filters.js` |
 | Materia en modo manual (fila → popover de grupos, arrastrable) | `app/sidebar/ManualSubject.jsx`, `design/schedule/SubjectGroupsMorph.jsx` (indicador punto ↔ cuadro, §7.6) |
 | Semana | `design/schedule/WeekGrid.jsx`: `fill` (las horas llenan el alto, mínimo 40 px), línea y etiqueta de la última hora con 12 px de margen, `tone="page"`, `dayLines={false}`, vista previa animada (§7.7), huecos para soltar, crear bloques arrastrando |
 | Exportar (PNG/PDF) | `app/ExportMorph.jsx` + `useExportSchedule` en `app/hooks.js` |
 | Lógica pura (eventos, choques, huecos) | `app/scheduleLogic.js` |
-| Estado | `store/` (zustand persistido: selección, modo, horarios, bloques, tema, acento, arrastre) |
+| Estado | `store/` (zustand persistido: selección, modo, horarios, bloques, tema, acento, arrastre). Con `version` + `migrate` para cambiar valores guardados una sola vez (ej. encender el arrastre por defecto) |
 | Historias | `stories/` (Fundamentos, Componentes, Horario, Páginas/App) |
