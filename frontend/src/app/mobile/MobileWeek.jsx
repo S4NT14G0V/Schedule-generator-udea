@@ -67,9 +67,9 @@ function DayTabs({ days, value, onChange, busy }) {
 
 const SWIPE_DISTANCE = 60; // px para cambiar de día
 const SWIPE_VELOCITY = 0.4; // px/ms (un gesto rápido y corto también cuenta)
-const LOCK_AFTER = 10; // px antes de decidir si el gesto es horizontal o vertical
+const LOCK_AFTER = 14; // px antes de decidir si el gesto es horizontal o vertical (evita comer toques)
 const EDGE_RESISTANCE = 0.3; // en el primer o último día, el arrastre cede poco
-const SLIDE = { type: "spring", bounce: 0, duration: 0.35 };
+const SLIDE = { type: "spring", bounce: 0, duration: 0.3 };
 
 /**
  * La semana en un teléfono: pestañas de días arriba y un día a la vez debajo, como un

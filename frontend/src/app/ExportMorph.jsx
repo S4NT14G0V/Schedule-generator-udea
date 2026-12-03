@@ -15,7 +15,7 @@ import {
  * 14 px, el de los menús flotantes. */
 const EXPORT_RADIUS = 14;
 /* Respaldo por si el ícono no avisa que llegó (ej. la animación se interrumpe). */
-const EXPORT_FALLBACK = 900;
+const EXPORT_FALLBACK = 500;
 
 const FORMATS = [
   {

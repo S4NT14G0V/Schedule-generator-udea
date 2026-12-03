@@ -18,14 +18,16 @@ import { MorphSettledContext } from "./morphState.js";
 const MorphContext = createContext(null);
 /* true dentro del botón: MorphFade se comporta distinto ahí. */
 const InTriggerContext = createContext(false);
-/* Morph sin prisa: suficiente para seguir con la vista de dónde sale el panel. */
-const morphTransition = { type: "spring", bounce: 0.12, duration: 0.55 };
-/* El resto del contenido aparece solo con opacidad, cuando la caja ya casi llegó. */
+/* Morph ágil al estilo Apple: se ve de dónde nace el panel sin sentirse lento. */
+const morphTransition = { type: "spring", bounce: 0.06, duration: 0.32 };
+/* El resto del contenido aparece solo con opacidad, casi de inmediato. */
 const fadeIn = {
   initial: { opacity: 0 },
-  animate: { opacity: 1, transition: { delay: 0.18, duration: 0.24 } },
-  exit: { opacity: 0, transition: { duration: 0.08 } },
+  animate: { opacity: 1, transition: { delay: 0.05, duration: 0.16 } },
+  exit: { opacity: 0, transition: { duration: 0.06 } },
 };
+const SETTLE_FALLBACK_MS = 180;
+const RETURN_MS = 150;
 
 function useMorph() {
   const ctx = useContext(MorphContext);
@@ -56,6 +58,7 @@ export function MorphDialog({ open: openProp, onOpenChange, children }) {
   // El botón está volviendo a su sitio tras cerrar: lo que no viaja sigue oculto.
   const [returning, setReturning] = useState(false);
   const returnTimer = useRef(null);
+  const settleTimer = useRef(null);
 
   // onOpenChange suele ser una función nueva en cada render. La guardamos en un ref para
   // que setOpen sea estable: si cambiara, el efecto del panel se re-ejecutaría al escribir
@@ -65,16 +68,31 @@ export function MorphDialog({ open: openProp, onOpenChange, children }) {
     onOpenChangeRef.current = onOpenChange;
   });
 
+  // Libera MorphSettledGate rápido (aunque la cola del resorte tarde más) para no comerse toques.
+  useEffect(() => {
+    clearTimeout(settleTimer.current);
+    if (!open) return undefined;
+    settleTimer.current = setTimeout(() => setSettled(true), SETTLE_FALLBACK_MS);
+    return () => clearTimeout(settleTimer.current);
+  }, [open]);
+
+  useEffect(
+    () => () => {
+      clearTimeout(returnTimer.current);
+      clearTimeout(settleTimer.current);
+    },
+    [],
+  );
+
   const setOpen = useCallback(
     (next) => {
       if (!controlled) setOpenState(next);
       if (!next) {
         setSettled(false);
         setReturning(true);
-        // Fin del regreso: a los ~250 ms el morph de cierre (0,55 s de resorte) ya casi
-        // llegó a su sitio. Si la animación termina antes, también se libera.
+        // Fin del regreso: cuando el morph de cierre ya casi llegó a su sitio.
         clearTimeout(returnTimer.current);
-        returnTimer.current = setTimeout(() => setReturning(false), 240);
+        returnTimer.current = setTimeout(() => setReturning(false), RETURN_MS);
       }
       onOpenChangeRef.current?.(next);
     },
@@ -126,9 +144,12 @@ export function MorphDialogTrigger({
       aria-haspopup="dialog"
       aria-expanded={open}
       onClick={(e) => {
-        const r = e.currentTarget.getBoundingClientRect();
+        const el = e.currentTarget;
+        const r = el.getBoundingClientRect();
+        // En teléfono el arrastre no transforma el panel en su botón: ahorra getComputedStyle.
+        const look = window.matchMedia(PHONE_QUERY).matches ? null : readTriggerLook(el, r);
         setAnchor({
-          ...readTriggerLook(e.currentTarget),
+          ...look,
           top: r.top,
           right: r.right,
           left: r.left,
@@ -152,11 +173,11 @@ export function MorphDialogTrigger({
  * Aspecto del botón al abrir (radio, relleno y letra del título). Lo usa el arrastre
  * para que el panel, al acercarse, se vea como el botón y no solo tenga su tamaño.
  */
-function readTriggerLook(el) {
+function readTriggerLook(el, rect) {
   const cs = getComputedStyle(el);
   const title = el.querySelector("[data-morph-title]");
   const ts = title && getComputedStyle(title);
-  const r = el.getBoundingClientRect();
+  const r = rect || el.getBoundingClientRect();
   const tr = title?.getBoundingClientRect();
   return {
     // Dónde está el título dentro del botón: el panel lleva el suyo hasta ahí.
@@ -331,7 +352,7 @@ export function MorphAfterClose({ className, children }) {
       style={{
         opacity: hidden ? 0 : 1,
         // CSS y no motion: así no depende de que el hilo principal esté libre.
-        transition: hidden ? "none" : "opacity 150ms ease-out",
+        transition: hidden ? "none" : "opacity 120ms ease-out",
       }}
     >
       {children}
@@ -750,11 +771,12 @@ export function MorphDialogContent({
       }
     };
     document.addEventListener("keydown", onKey);
-    // Enfoca el panel salvo que el contenido ya haya enfocado algo (ej. un input con autoFocus).
+    // Enfoca el panel tras los primeros cuadros del morph salvo que el contenido ya haya
+    // enfocado algo (ej. un input con autoFocus). En táctil evitamos robar foco innecesario.
     const t = setTimeout(() => {
       if (!panelRef.current?.contains(document.activeElement))
         panelRef.current?.focus({ preventScroll: true });
-    }, 30);
+    }, 120);
     return () => {
       document.removeEventListener("keydown", onKey);
       clearTimeout(t);
@@ -780,7 +802,7 @@ export function MorphDialogContent({
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
+              transition={{ duration: 0.15 }}
               onClick={() => setOpen(false)}
             />
           </div>
@@ -807,6 +829,7 @@ export function MorphDialogContent({
               onLayoutAnimationComplete={() => open && setSettled(true)}
               style={{
                 borderRadius: radius,
+                willChange: "transform",
                 ...(side ? { position: "absolute", ...side } : null),
                 ...style,
               }}

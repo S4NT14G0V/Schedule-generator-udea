@@ -28,10 +28,9 @@ export function GroupOption({ grupo, summary, status, reason, onChoose, onPrevie
       aria-checked={selected}
       aria-disabled={disabled || undefined}
       onClick={() => !disabled && onChoose?.(grupo)}
-      // Vista previa solo con movimiento real del cursor (no con onPointerEnter): al abrir el
-      // popover, el panel crece bajo el cursor quieto y el navegador daba un "enter" falso.
-      onPointerMove={startPreview}
-      onPointerLeave={stopPreview}
+      // Vista previa solo con movimiento real del mouse (no con onPointerEnter ni en táctil).
+      onPointerMove={(e) => e.pointerType === "mouse" && startPreview()}
+      onPointerLeave={(e) => e.pointerType === "mouse" && stopPreview()}
       // Con foco, solo si es de teclado.
       onFocus={(e) => e.target.matches?.(":focus-visible") && startPreview()}
       onBlur={stopPreview}

@@ -37,23 +37,23 @@ export function OnboardingView({
             : "flex min-h-full w-full flex-col items-center bg-background px-4 sm:px-6"
         }
       >
-        <div className="flex w-full max-w-[420px] flex-1 flex-col justify-center py-16">
+        <div className="flex w-full max-w-[420px] flex-1 flex-col justify-center py-8 md:py-16">
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ type: "spring", bounce: 0, duration: 0.6 }}
+            transition={{ type: "spring", bounce: 0, duration: 0.45 }}
           >
-            <h1 className="text-[clamp(1.4rem,5vw,2.25rem)] font-bold leading-[1.05] tracking-[-0.035em] text-foreground">
+            <h1 className="text-[clamp(1.75rem,6vw,2.25rem)] font-bold leading-[1.05] tracking-[-0.035em] text-foreground">
               Arma tu horario.
             </h1>
-            <p className="mt-3 text-[17px] text-text-muted">
+            <p className="mt-2.5 text-[15px] text-text-muted md:mt-3 md:text-[17px]">
               Elige tu facultad y programa. Nosotros encontramos las combinaciones sin choques.
             </p>
           </motion.div>
 
           {error ? (
             <EmptyState
-              className="mt-10 rounded-[22px] bg-surface-muted"
+              className="mt-7 rounded-[22px] bg-surface-muted md:mt-10"
               title="Sin conexión con el servidor"
               description={error}
               action={
@@ -64,7 +64,7 @@ export function OnboardingView({
             />
           ) : (
             <form
-              className="mt-10 flex flex-col gap-4"
+              className="mt-7 flex flex-col gap-4 md:mt-10"
               onSubmit={(e) => {
                 e.preventDefault();
                 onContinue?.();
@@ -101,7 +101,7 @@ export function OnboardingView({
           )}
         </div>
 
-        <footer className="flex w-full max-w-[420px] items-center justify-between py-6 text-xs text-text-muted">
+        <footer className="flex w-full max-w-[420px] items-center justify-between py-4 text-xs text-text-muted md:py-6">
           <span>Universidad de Antioquia</span>
           <div className="flex items-center gap-4">
             <a

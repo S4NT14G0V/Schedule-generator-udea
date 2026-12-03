@@ -32,8 +32,8 @@ function GroupSquare({ color, chosenGroup }) {
  * las dos formas. Espera a que el popover termine de cerrarse (va dentro de
  * MorphAfterClose, que lo muestra a los ~250 ms), así el cambio se ve en la fila.
  */
-const SHAPE_DELAY = 0.28;
-const shapeTransition = { delay: SHAPE_DELAY, type: "spring", bounce: 0.3, duration: 0.45 };
+const SHAPE_DELAY = 0.16;
+const shapeTransition = { delay: SHAPE_DELAY, type: "spring", bounce: 0.25, duration: 0.35 };
 
 /*
  * Número del cuadro. Al cambiar de un grupo a otro, rueda: el actual sube y sale, el nuevo
@@ -132,7 +132,7 @@ function SubjectGroupsMorphComponent({
       setHome(false);
     } else {
       // Respaldo por si la animación no avisa (ej. se interrumpe).
-      fallback.current = setTimeout(() => setHome(true), 900);
+      fallback.current = setTimeout(() => setHome(true), 500);
     }
     onOpenChange?.(next);
   };
