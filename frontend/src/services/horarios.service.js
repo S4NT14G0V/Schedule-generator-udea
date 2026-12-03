@@ -1,5 +1,14 @@
-import { normalizeDay } from "@/utils/days.js";
+import { DAYS, normalizeDay } from "@/utils/days.js";
 import axios from "axios";
+
+/** ¿El grupo tiene al menos un horario con día y hora? Sin eso no entra en un horario. */
+const hasSchedule = (grupo) =>
+  (grupo.horarios || []).some(
+    (h) =>
+      (h.dias || []).some((d) => DAYS.includes(normalizeDay(d))) &&
+      Number.isFinite(Number(h.horaInicio)) &&
+      Number(h.horaFin) > Number(h.horaInicio),
+  );
 
 /**
  * Servicio para gestión y consulta de horarios y programas académicos.
@@ -122,6 +131,7 @@ export class HorariosService {
         grupos: (materia.grupos || []).filter(
           (grupo) =>
             grupo.cupoDisponible > 0 &&
+            hasSchedule(grupo) &&
             (grupo.horarios || []).every(
               (horario) => horario.horaInicio >= horaMinima,
             ),
@@ -171,7 +181,9 @@ export class HorariosService {
         (grupo.horarios || []).some((horarioActual) =>
           horarioNuevo.dias.some(
             (dia) =>
-              horarioActual.dias.some((otro) => normalizeDay(otro) === normalizeDay(dia)) &&
+              horarioActual.dias.some(
+                (otro) => normalizeDay(otro) === normalizeDay(dia),
+              ) &&
               horarioNuevo.horaInicio < horarioActual.horaFin &&
               horarioActual.horaInicio < horarioNuevo.horaFin,
           ),

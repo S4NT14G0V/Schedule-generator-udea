@@ -2,7 +2,7 @@
  * Todas las versiones reciben las mismas props que SubjectsPane, así se pueden
  * intercambiar sin tocar el Workspace. */
 import { useEffect, useMemo, useState } from "react";
-import { conflictFor } from "../scheduleLogic.js";
+import { conflictFor, hasSchedule } from "../scheduleLogic.js";
 
 export const normalize = (s) =>
   String(s ?? "")
@@ -45,6 +45,7 @@ export function isChosen(m, { mode, selected, gruposSeleccionados }) {
 /** Estado de un grupo frente al horario actual. */
 export function groupStatus(m, g, { gruposSeleccionados, events }) {
   if (String(gruposSeleccionados?.[m.codigo]) === String(g.numero)) return ["selected"];
+  if (!hasSchedule(g)) return ["unscheduled"];
   if (!(g.cupoDisponible > 0)) return ["full"];
   const reason = conflictFor(g, m.codigo, events || []);
   return reason ? ["conflict", reason] : ["available"];

@@ -239,7 +239,15 @@ export const MOCK_DATA = {
         grupo(3, 2, "Juan Mesa", [
           horario(["Viernes"], 11, 15, "Bloque 18-403"),
         ]),
+        // Grupo sin día ni hora: aparece bloqueado.
+        grupo(4, 15, "Docente por asignar", []),
       ],
+    },
+    {
+      // Materia sin ningún grupo con día y hora (ej. prácticas): aparece bloqueada.
+      codigo: "MOCK-115",
+      nombre: "Practica Profesional",
+      grupos: [grupo(1, 30, "Coordinacion de Practicas", [])],
     },
   ],
 };

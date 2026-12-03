@@ -379,6 +379,8 @@ function belowPosition(anchor, width) {
 
 /** Progreso a partir del cual soltar cierra el panel. */
 const DRAG_CLOSE_AT = 0.35;
+/* Teléfono: el panel arrastrado no se convierte en su botón de origen. */
+const PHONE_QUERY = "(max-width: 767px)";
 
 /**
  * ¿A qué distancia del punto del botón (en la dirección u) deja el panel completo de tocar
@@ -580,9 +582,13 @@ function useDragToOrigin({ enabled, open, panelRef, layerRef, anchor, onClose })
     };
     // El botón, medido al abrir: con el panel abierto, framer lo proyecta sobre el panel
     // y medirlo ahora daría el tamaño del panel.
-    const tr = anchor
-      ? { ...anchor, width: anchor.right - anchor.left, height: anchor.bottom - anchor.top }
-      : null;
+    // En el teléfono no se convierte en su botón: siempre sigue siendo un modal y solo se
+    // mueve (el origen suele quedar debajo del panel y cualquier arrastre lo encogía).
+    const phone = window.matchMedia(PHONE_QUERY).matches;
+    const tr =
+      anchor && !phone
+        ? { ...anchor, width: anchor.right - anchor.left, height: anchor.bottom - anchor.top }
+        : null;
     // Punto agarrado, como fracción del panel, y su equivalente en el botón (el centro del
     // círculo de atracción).
     const fx = (e.clientX - pr.left) / pr.width;

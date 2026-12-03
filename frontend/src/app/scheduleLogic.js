@@ -41,6 +41,24 @@ export function blockVisible(b, mode, index) {
 
 /* ---------- Grupos ---------- */
 
+/** ¿Este horario tiene al menos un día reconocible y una hora de inicio y fin válidas? */
+function validSlot(h) {
+  const inicio = Number(h?.horaInicio);
+  const fin = Number(h?.horaFin);
+  const dias = (h?.dias || []).map(normalizeDay).filter((d) => DAYS.includes(d));
+  return dias.length > 0 && Number.isFinite(inicio) && Number.isFinite(fin) && fin > inicio;
+}
+
+/** ¿El grupo tiene día y hora? Sin eso no se puede poner en la semana: va bloqueado. */
+export function hasSchedule(grupo) {
+  return (grupo?.horarios || []).some(validSlot);
+}
+
+/** ¿La materia tiene algún grupo con día y hora? Si no, la materia va bloqueada. */
+export function subjectHasSchedule(materia) {
+  return (materia?.grupos || []).some(hasSchedule);
+}
+
 function groupEvents(g, kind = "class") {
   const out = [];
   (g.horarios || []).forEach((h, hi) => {
@@ -166,7 +184,9 @@ export function summarizeGroup(grupo) {
     Sábado: "Sáb",
     Domingo: "Dom",
   };
-  return (grupo.horarios || [])
+  const slots = (grupo.horarios || []).filter(validSlot);
+  if (!slots.length) return "Sin día ni hora";
+  return slots
     .map((h) => {
       const dias = (h.dias || [])
         .map(normalizeDay)

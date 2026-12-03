@@ -100,6 +100,8 @@ function GroupIndicator({ color, chosenGroup }) {
  * En reposo, el punto o el cuadro de la fila es `GroupIndicator` (fuera del botón): cambia
  * de forma en su sitio al elegir o quitar un grupo.
  * `children` son las opciones de grupo (GroupOption).
+ * `disabled`: la materia no se puede abrir ni arrastrar (ej. ningún grupo tiene día y hora);
+ * se ve atenuada y dice por qué (`disabledReason`).
  */
 function SubjectGroupsMorphComponent({
   materia,
@@ -108,6 +110,8 @@ function SubjectGroupsMorphComponent({
   onOpenChange,
   placement = "side",
   draggable = false,
+  disabled = false,
+  disabledReason = "Sin horario",
   onDragStart,
   onDragEnd,
   children,
@@ -141,17 +145,19 @@ function SubjectGroupsMorphComponent({
     <MorphDialog open={open} onOpenChange={handleOpenChange}>
       {/* El arrastre (HTML5) va en un div normal: motion usa onDragStart para su propio gesto. */}
       <div
-        className="relative"
-        draggable={draggable}
+        className={cx("relative", disabled && "opacity-40")}
+        draggable={draggable && !disabled}
         onDragStart={onDragStart}
         onDragEnd={onDragEnd}
       >
         <MorphDialogTrigger
           unstyled
           radius={12}
+          disabled={disabled}
           className={cx(
-            "flex w-full items-center gap-3 px-3 py-2.5 text-left hover:bg-hover",
-            draggable && "active:cursor-grabbing",
+            "flex w-full items-center gap-3 px-3 py-2.5 text-left",
+            disabled ? "cursor-not-allowed" : "hover:bg-hover",
+            draggable && !disabled && "active:cursor-grabbing",
           )}
         >
           {/* Hueco del indicador. Con grupo, guarda el cuadro que viaja al panel; solo se ve
@@ -171,6 +177,7 @@ function SubjectGroupsMorphComponent({
             </span>
             <span className="mt-0.5 block text-xs text-text-muted tabular-nums">
               <MorphShared name="code">{materia.codigo}</MorphShared>
+              {disabled && <span> · {disabledReason}</span>}
             </span>
           </span>
           <span aria-hidden="true" className="size-4 shrink-0" />

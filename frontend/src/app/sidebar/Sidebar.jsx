@@ -16,6 +16,7 @@ import { ProfileMorph } from "./ProfileMorph.jsx";
 import { DEFAULT_FILTERS, applyFilters, filtersActive } from "./filters.js";
 import { createRowStore } from "./rowStore.js";
 import { isChosen, useSubjectSearch } from "./shared.js";
+import { hasSchedule } from "../scheduleLogic.js";
 
 /** Fila mínima: solo nombre y círculo. Nada de código ni grupos. */
 const PlainRow = memo(function PlainRow({ materia, rowStore, onToggle }) {
@@ -24,7 +25,10 @@ const PlainRow = memo(function PlainRow({ materia, rowStore, onToggle }) {
     rowStore.subscribe,
     () => !!rowStore.get().selected?.[materia.codigo],
   );
-  const disabled = !(materia.grupos || []).some((g) => g.cupoDisponible > 0);
+  // Bloqueada si ningún grupo tiene cupo y día y hora a la vez.
+  const unscheduled = !(materia.grupos || []).some(hasSchedule);
+  const disabled =
+    unscheduled || !(materia.grupos || []).some((g) => g.cupoDisponible > 0 && hasSchedule(g));
   return (
     <button
       type="button"
@@ -34,11 +38,12 @@ const PlainRow = memo(function PlainRow({ materia, rowStore, onToggle }) {
       onClick={() => onToggle?.(materia.codigo)}
       className={cx(
         "flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2.5 text-left text-[15px]",
-        "hover:bg-hover disabled:cursor-not-allowed disabled:opacity-40",
+        "enabled:hover:bg-hover disabled:cursor-not-allowed disabled:opacity-40",
         selected ? "font-medium text-foreground" : "text-text-secondary",
       )}
     >
-      <span className="truncate">{materia.nombre}</span>
+      <span className="min-w-0 flex-1 truncate">{materia.nombre}</span>
+      {unscheduled && <span className="shrink-0 text-xs text-text-muted">Sin horario</span>}
       <span
         aria-hidden="true"
         className={cx(

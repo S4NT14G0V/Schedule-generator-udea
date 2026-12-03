@@ -6,10 +6,10 @@ import { subjectColor } from "./colors.js";
 
 /**
  * Opción de grupo dentro de una materia (modo manual).
- * status: "selected" | "available" | "conflict" | "full"
+ * status: "selected" | "available" | "conflict" | "full" | "unscheduled" (sin día ni hora)
  */
 export function GroupOption({ grupo, summary, status, reason, onChoose, onPreview }) {
-  const disabled = status === "conflict" || status === "full";
+  const disabled = status === "conflict" || status === "full" || status === "unscheduled";
   const selected = status === "selected";
   const previewing = useRef(false);
   const startPreview = () => {

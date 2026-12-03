@@ -1,6 +1,6 @@
 import { memo, useSyncExternalStore } from "react";
 import { GroupOption, SubjectGroupsMorph } from "@/design";
-import { summarizeGroup } from "../scheduleLogic.js";
+import { subjectHasSchedule, summarizeGroup } from "../scheduleLogic.js";
 import { setSubjectDragImage } from "../dragImage.js";
 import { groupStatus } from "./shared.js";
 
@@ -62,6 +62,8 @@ function ManualSubjectComponent({ materia, dragEnabled, placement = "side", acti
       onOpenChange={(next) => (next ? rowStore.setOpen(materia.codigo, true) : close())}
       placement={placement}
       draggable={dragEnabled}
+      // Sin ningún grupo con día y hora: bloqueada (no hay nada que poner en la semana).
+      disabled={!subjectHasSchedule(materia)}
       onDragStart={(e) => {
         e.dataTransfer.effectAllowed = "move";
         e.dataTransfer.setData("text/plain", String(materia.codigo));
