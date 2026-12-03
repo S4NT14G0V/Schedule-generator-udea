@@ -18,6 +18,9 @@ import {
 import { useMateriasStore } from "@/store/materias.store.js";
 import { ExportMorph } from "./ExportMorph.jsx";
 import { Sidebar } from "./sidebar/Sidebar.jsx";
+import { MiniWeek, VersionPeek } from "./mobile/MiniWeek.jsx";
+import { MobileWeek } from "./mobile/MobileWeek.jsx";
+import { PHONE_QUERY, useMediaQuery } from "./mobile/useMediaQuery.js";
 import { useExportSchedule, useGenerateSchedules, useProgramCatalog } from "./hooks.js";
 import { buildEvents, dropSlotsFor, newBlock, summarizeGroup } from "./scheduleLogic.js";
 
@@ -53,6 +56,8 @@ export function BlockDetail({ event, onRename, onDelete }) {
  */
 export function Workspace() {
   const [mobileTab, setMobileTab] = useState("materias");
+  // Teléfono: semana de un día a la vez y miniatura flotante sobre la lista.
+  const isPhone = useMediaQuery(PHONE_QUERY);
   const [openKey, setOpenKey] = useState(null);
   const [dragging, setDragging] = useState(null);
   const [preview, setPreview] = useState(null);
@@ -313,7 +318,10 @@ export function Workspace() {
       </aside>
 
       <main
-        className={`${mobileTab === "horario" ? "flex" : "hidden"} min-w-0 flex-1 flex-col pb-16 lg:flex lg:pb-0`}
+        className={`${mobileTab === "horario" ? "flex" : "hidden"} min-w-0 flex-1 flex-col ${
+          // En el teléfono, con la píldora de opciones encima del selector, más espacio abajo.
+          isPhone && !manual && horarios?.length > 0 ? "pb-28" : "pb-16"
+        } lg:flex lg:pb-0`}
       >
         {/* Misma altura y línea de base que la barra del sidebar (h-14, 17 px). Tres
             columnas: título, opciones al centro (en automático) y exportar. */}
@@ -322,7 +330,7 @@ export function Workspace() {
             Tu semana
           </h1>
           <div>
-            {!manual && (
+            {!manual && !isPhone && (
               <SchedulePager index={index} total={horarios?.length || 0} onChange={setIndex} />
             )}
           </div>
@@ -340,6 +348,25 @@ export function Workspace() {
             <Skeleton className="h-5 w-1/3" />
             <Skeleton className="min-h-[420px] w-full flex-1 rounded-[14px]" />
           </div>
+        ) : hasGrid && isPhone ? (
+          <>
+            <MobileWeek
+              key={manual ? "manual" : index}
+              events={events}
+              openKey={openKey}
+              onOpenKeyChange={setOpenKey}
+              renderDetail={renderDetail}
+              className="flex-1"
+            />
+            {/* Semana completa oculta: es la que se exporta (la de un día no serviría). */}
+            <div
+              aria-hidden="true"
+              inert
+              className="pointer-events-none fixed left-[-10000px] top-0 w-[960px]"
+            >
+              <WeekGrid ref={gridRef} events={events} minDays={6} dayLines={false} tone="page" />
+            </div>
+          </>
         ) : hasGrid ? (
           // Sin tarjeta: la semana va directo sobre la página, sin líneas verticales.
           <WeekGrid
@@ -368,6 +395,24 @@ export function Workspace() {
           </div>
         )}
       </main>
+
+      {/* Teléfono: el selector de opciones va en una píldora flotante sobre el selector de
+          abajo (en la cabecera no cabe junto al título y Exportar). */}
+      {isPhone && !manual && mobileTab === "horario" && horarios?.length > 0 && (
+        <div className="fixed inset-x-0 bottom-[84px] z-30 flex justify-center px-4">
+          <div className="rounded-full bg-surface-raised px-1.5 py-1 shadow-[var(--shadow-floating)] dark:bg-[#2c2c2e]">
+            <SchedulePager index={index} total={horarios.length} onChange={setIndex} />
+          </div>
+        </div>
+      )}
+      {isPhone && !manual && mobileTab === "horario" && (
+        <VersionPeek events={events} index={index} total={horarios?.length || 0} />
+      )}
+
+      {/* Teléfono: miniatura flotante de la semana sobre la lista de materias. */}
+      {isPhone && mobileTab === "materias" && (
+        <MiniWeek events={events} onOpen={() => setMobileTab("horario")} />
+      )}
 
       {/* Móvil: una vista a la vez. */}
       <div className="fixed inset-x-0 bottom-4 z-30 flex justify-center px-4 lg:hidden">

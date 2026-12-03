@@ -292,6 +292,43 @@ cuando la caja llega.
   en oscuro se ve un recuadro de otro color) y deja margen a los lados.
 - **Móvil:** una vista a la vez, con un control segmentado flotante abajo (píldora sobre la
   superficie elevada, sombra flotante); deja espacio abajo para que no tape el contenido.
+- **Teléfono (< 768 px), contenido ancho como una semana o una tabla:** no lo encojas; muestra
+  una parte a la vez. Ej.: pestañas de días arriba (indicador deslizante y un punto en los
+  días con algo) y un solo día debajo; se cambia tocando o **deslizando a los lados**. Es un
+  **carrusel**: todos los días van uno al lado del otro en una tira que sigue al dedo 1:1,
+  así el día siguiente se ve entrar desde el otro lado mientras arrastras (solo mover el día
+  actual con resistencia se siente como si no cambiara). Al soltar, termina de pasar por
+  distancia (~60 px) o velocidad (~0,4 px/ms) o vuelve con un resorte; en el primer o último
+  día cede poco. Los días van fijos (`left: i·100%`) y la posición de la
+  tira es un valor en días (`translateX(-pos·100%)`): cambiar de día solo anima `pos` al
+  nuevo índice. No recoloques los días al cambiar y compenses la tira: React cambia el DOM
+  en un cuadro y framer la transformación en el siguiente, y se ve un rebote al terminar.
+  Una pestaña lejana desliza pasando por los días intermedios. La tira es un `div` normal con la
+  transformación puesta a mano (`pos.on("change")`, sin `style` en el JSX), **no** un
+  `motion.div`: framer quita la transformación de los `motion.div` de arriba al medir un
+  `layoutId`, y el morph de lo que está dentro saldría desde otro lado. Eventos de puntero propios, no el `drag` de framer (con el dedo
+  no respondía): tras ~10 px decide la dirección; el toque que llega al final de un
+  deslizamiento se descarta. **Claves:** `touch-action: pan-y` en el contenedor que se
+  desplaza más cercano al dedo (si queda en `auto`, el navegador se queda con el gesto
+  horizontal y lo cancela), e ignora `pointerdown` que no salga de la tira
+  (`!e.currentTarget.contains(e.target)`): los eventos de React de un modal en portal suben
+  igual y arrastrarlo movería la semana de atrás.
+- **Arrastrar un panel en el teléfono:** no se convierte en su botón de origen; siempre sigue
+  siendo un modal y solo se mueve (sin anillo ni cierre al soltarlo encima). En una pantalla
+  chica el origen suele quedar debajo del panel y cualquier arrastre lo encogía.
+- **Cambiar de opción en el teléfono (modo automático):** como solo se ve un día, al pasar a
+  otra opción sale ~2 s una miniatura de la semana completa encima del selector ("Opción 2 de
+  10"); sus bloques se identifican por materia y orden, así se deslizan (`layout`) de la
+  opción anterior a la nueva y se ve qué cambió. Tocarla la oculta.
+- **Miniatura flotante en el teléfono:** mientras eliges en la lista, una tarjeta pequeña con
+  el resultado en miniatura (ej. la semana con un bloque de color por clase) flota encima;
+  se arrastra a cualquier lado sin tapar el selector de abajo, recuerda su posición y al
+  tocarla (sin arrastrar) abre la vista completa. Entra y sale con un resorte.
+- **Controles secundarios en el teléfono** (ej. "Opción 1 de 10"): si no caben en la
+  cabecera junto al título y la acción, van en una píldora flotante sobre el selector de
+  abajo, y el contenido gana espacio abajo para que no la tape.
+- **Exportar en el teléfono:** exporta la vista completa desde una copia oculta (fuera de
+  pantalla, `inert`), no la parcial que se ve.
 - **Secciones secundarias como modal**, no como página (ajustes, perfil, detalle).
 
 ### 7.2 Barra de una lista
@@ -493,6 +530,7 @@ Ejemplo completo de todo lo anterior, en `frontend/src`:
 | Entrada (`/`) y tema | `main.jsx`, `app/App.jsx`, script de `index.html` |
 | Inicio: fondo animado con dither a la izquierda (desde tablet; en móvil solo el panel) y panel de 480 px a la derecha con facultad y programa | `app/Onboarding.jsx`, `app/onboarding/DitherBackground.jsx` (+ `dither.js`; la firma "UdeA" usa Dancing Script, cargada en `index.html`) |
 | Espacio de trabajo: barra lateral + semana, móvil con selector flotante | `app/Workspace.jsx` |
+| Teléfono: semana de un día con pestañas y deslizamiento, miniatura flotante | `app/mobile/MobileWeek.jsx`, `MiniWeek.jsx`, `useMediaQuery.js`; `WeekGrid` con `days` y `showDayHeader={false}` |
 | Barra lateral: buscar, opciones (Horario / Filtros), limpiar, perfil | `app/sidebar/Sidebar.jsx`, `OptionsMorph.jsx`, `ProfileMorph.jsx`, `InlineSearch.jsx`, `PanelParts.jsx`, `filters.js` |
 | Materia en modo manual (fila → popover de grupos, arrastrable) | `app/sidebar/ManualSubject.jsx`, `design/schedule/SubjectGroupsMorph.jsx` (indicador punto ↔ cuadro, §7.6) |
 | Semana | `design/schedule/WeekGrid.jsx`: `fill` (las horas llenan el alto, mínimo 40 px), línea y etiqueta de la última hora con 12 px de margen, `tone="page"`, `dayLines={false}`, vista previa animada (§7.7), huecos para soltar, crear bloques arrastrando |

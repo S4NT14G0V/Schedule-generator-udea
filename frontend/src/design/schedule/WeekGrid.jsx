@@ -186,6 +186,8 @@ function DropSlot({ slot, top, height, onDrop }) {
  * - `openKey` / `onOpenKeyChange`: controla qué detalle está abierto.
  * - `renderDetail(event, close)`: contenido del modal de detalle.
  * - `dayLines={false}`: sin líneas verticales entre días (solo las de cada hora).
+ * - `days`: fija los días a mostrar (ej. uno solo en móvil); `showDayHeader={false}` oculta
+ *   el encabezado de días (en móvil lo reemplazan las pestañas de días).
  * - `tone="page"`: mismo fondo que la página (cuando la semana va directo sobre ella, sin
  *   tarjeta). Por defecto `"raised"`, para ir dentro de una tarjeta. El fondo es opaco
  *   siempre porque la exportación a imagen lo necesita.
@@ -198,6 +200,8 @@ const WeekGridComponent = forwardRef(function WeekGrid(
     events: eventsProp,
     grupos,
     minDays = 5,
+    days: daysProp,
+    showDayHeader = true,
     minStart = 7,
     minEnd = 18,
     onCreateBlock,
@@ -226,11 +230,11 @@ const WeekGridComponent = forwardRef(function WeekGrid(
   const { days, start, end } = useMemo(() => {
     const all = [...events, ...(dropSlots || [])];
     const used = new Set(all.map((e) => e.dia));
-    const visible = DAYS.filter((d, i) => i < minDays || used.has(d));
+    const visible = daysProp || DAYS.filter((d, i) => i < minDays || used.has(d));
     const s = Math.min(minStart, ...all.map((e) => Math.floor(e.inicio)));
     const f = Math.max(minEnd, ...all.map((e) => Math.ceil(e.fin)));
     return { days: visible, start: s, end: f };
-  }, [events, dropSlots, minDays, minStart, minEnd]);
+  }, [events, dropSlots, minDays, minStart, minEnd, daysProp]);
 
   const hours = Array.from({ length: end - start }, (_, i) => start + i);
 
@@ -322,10 +326,18 @@ const WeekGridComponent = forwardRef(function WeekGrid(
     >
       <div
         ref={ref}
-        className={cx("min-w-[560px]", tone === "page" ? "bg-background" : "bg-surface-raised")}
+        className={cx(
+          // Con un solo día (móvil) no hace falta ancho mínimo ni desplazamiento lateral.
+          days.length > 1 && "min-w-[560px]",
+          tone === "page" ? "bg-background" : "bg-surface-raised",
+        )}
       >
         {/* Encabezado de días */}
-        <div ref={headerRef} className="grid pb-2" style={{ gridTemplateColumns: columns }}>
+        <div
+          ref={headerRef}
+          className={cx("grid pb-2", !showDayHeader && "hidden")}
+          style={{ gridTemplateColumns: columns }}
+        >
           <span />
           {days.map((d) => (
             <div key={d} className="px-1 text-center text-xs font-medium text-text-muted">
