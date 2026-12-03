@@ -1,42 +1,42 @@
-import { useState } from "react";
+import { memo, useSyncExternalStore } from "react";
 import { GroupOption, SubjectGroupsMorph } from "@/design";
 import { summarizeGroup } from "../scheduleLogic.js";
 import { setSubjectDragImage } from "../dragImage.js";
 import { groupStatus } from "./shared.js";
 
 /**
- * Materia del modo manual, igual en todas las versiones del sidebar.
- * Sus grupos se abren en un morph que nace de la fila (popover al lado o modal).
- * Al elegir un grupo, el panel se cierra; al pasar por un grupo se previsualiza en la semana.
+ * Materia del modo manual. Sus grupos se abren en un morph que nace de la fila; al elegir un
+ * grupo, el panel se cierra; al pasar por un grupo se previsualiza en la semana.
+ *
+ * Rendimiento (con cientos de materias):
+ * - `memo` y props estables; `actions` son funciones estables del sidebar.
+ * - Su grupo elegido, abierta/cerrada y los eventos de la semana vienen de `rowStore`
+ *   (useSyncExternalStore): solo cambia esta fila, no la lista entera.
+ * - Los grupos (estado, choques, resumen) solo se calculan con el panel abierto.
  */
-export function ManualSubject({ materia, props }) {
-  const { gruposSeleccionados, events, onChooseGroup, onPreview, onDragSubject } = props;
-  const placement = props.groupsPlacement || "side";
-  const [open, setOpen] = useState(false);
-
+function ManualSubjectComponent({ materia, dragEnabled, placement = "side", actions, rowStore }) {
+  const chosenGroup = useSyncExternalStore(
+    rowStore.subscribe,
+    () => rowStore.get().chosen?.[materia.codigo] ?? null,
+  );
+  const open = useSyncExternalStore(
+    rowStore.subscribe,
+    () => rowStore.get().openCode === materia.codigo,
+  );
+  const events = useSyncExternalStore(rowStore.subscribe, () =>
+    rowStore.get().openCode === materia.codigo ? rowStore.get().events : null,
+  );
   const close = () => {
-    onPreview?.(materia, null);
-    setOpen(false);
+    actions.preview(materia, null);
+    rowStore.setOpen(materia.codigo, false);
   };
 
-  return (
-    <SubjectGroupsMorph
-      materia={materia}
-      chosenGroup={gruposSeleccionados?.[materia.codigo] ?? null}
-      open={open}
-      onOpenChange={(next) => (next ? setOpen(true) : close())}
-      placement={placement}
-      draggable={!!props.drag?.subjects}
-      onDragStart={(e) => {
-        e.dataTransfer.effectAllowed = "move";
-        e.dataTransfer.setData("text/plain", String(materia.codigo));
-        setSubjectDragImage(e, materia, gruposSeleccionados?.[materia.codigo]);
-        onDragSubject?.(materia);
-      }}
-      onDragEnd={() => onDragSubject?.(null)}
-    >
-      {(materia.grupos || []).map((g) => {
-        const [status, reason] = groupStatus(materia, g, { gruposSeleccionados, events });
+  const options = open
+    ? (materia.grupos || []).map((g) => {
+        const [status, reason] = groupStatus(materia, g, {
+          gruposSeleccionados: { [materia.codigo]: chosenGroup },
+          events,
+        });
         return (
           <GroupOption
             key={g.numero}
@@ -45,15 +45,35 @@ export function ManualSubject({ materia, props }) {
             status={status}
             reason={reason}
             onChoose={(grupo) => {
-              onChooseGroup?.(materia, status === "selected" ? null : grupo.numero);
+              actions.choose(materia, status === "selected" ? null : grupo.numero);
               close();
             }}
-            onPreview={(grupo) => onPreview?.(materia, grupo)}
+            onPreview={(grupo) => actions.preview(materia, grupo)}
           />
         );
-      })}
+      })
+    : null;
+
+  return (
+    <SubjectGroupsMorph
+      materia={materia}
+      chosenGroup={chosenGroup}
+      open={open}
+      onOpenChange={(next) => (next ? rowStore.setOpen(materia.codigo, true) : close())}
+      placement={placement}
+      draggable={dragEnabled}
+      onDragStart={(e) => {
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", String(materia.codigo));
+        setSubjectDragImage(e, materia, chosenGroup);
+        actions.drag(materia);
+      }}
+      onDragEnd={() => actions.drag(null)}
+    >
+      {options}
     </SubjectGroupsMorph>
   );
 }
 
+export const ManualSubject = memo(ManualSubjectComponent);
 export default ManualSubject;

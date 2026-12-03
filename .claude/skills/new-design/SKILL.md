@@ -328,6 +328,18 @@ agrupan en "Opciones".
   2. Lo que coincide espera esos 80 ms y **sube desde donde estaba** con un resorte (0,42 s).
   3. Lo que reaparece al borrar espera ~400 ms, a que las filas movidas lleguen.
 - Sin resultados: una línea gris y, si hay filtros activos, "Restablecer filtros".
+- **Listas largas (cientos de filas) sin trabar los morph.** Cada `motion.li` que se vuelve a
+  dibujar cuesta; con 196 filas, abrir un popover o elegir algo hacía tareas de ~110 ms y el
+  morph arrancaba trabado. Reglas:
+  - la lista va en un componente `memo` que solo recibe lo que cambia la lista (filas
+    visibles, modo, acciones estables), no el estado de cada fila;
+  - lo de cada fila (abierta, valor elegido, marcada) y los datos que solo usa la fila abierta
+    viven en un almacén pequeño; cada fila se suscribe solo a lo suyo con
+    `useSyncExternalStore`, así un cambio vuelve a dibujar una fila, no la lista;
+  - las acciones que llegan a las filas son estables (leen las props más recientes de un ref);
+  - el contenido pesado de un popover (opciones, estados, choques) solo se calcula abierto;
+  - mide con datos reales y un `PerformanceObserver` de `longtask`: abrir, cerrar, elegir y la
+    vista previa deben quedar sin tareas largas.
 
 ### 7.4 Paneles de ajustes (`patterns/PanelParts.jsx`)
 

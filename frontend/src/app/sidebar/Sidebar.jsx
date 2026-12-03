@@ -1,4 +1,12 @@
-import { useMemo, useRef, useState } from "react";
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { Button, IconCheck, IconTrash, Tip, cx } from "@/design";
 import { ManualSubject } from "./ManualSubject.jsx";
@@ -6,10 +14,16 @@ import { InlineSearch } from "./InlineSearch.jsx";
 import { OptionsMorph } from "./OptionsMorph.jsx";
 import { ProfileMorph } from "./ProfileMorph.jsx";
 import { DEFAULT_FILTERS, applyFilters, filtersActive } from "./filters.js";
+import { createRowStore } from "./rowStore.js";
 import { isChosen, useSubjectSearch } from "./shared.js";
 
 /** Fila mínima: solo nombre y círculo. Nada de código ni grupos. */
-function PlainRow({ materia, selected, onToggle }) {
+const PlainRow = memo(function PlainRow({ materia, rowStore, onToggle }) {
+  // Marcada o no, desde el almacén: marcar una materia solo vuelve a dibujar su fila.
+  const selected = useSyncExternalStore(
+    rowStore.subscribe,
+    () => !!rowStore.get().selected?.[materia.codigo],
+  );
   const disabled = !(materia.grupos || []).some((g) => g.cupoDisponible > 0);
   return (
     <button
@@ -36,7 +50,7 @@ function PlainRow({ materia, selected, onToggle }) {
       </span>
     </button>
   );
-}
+});
 
 /*
  * Filas al filtrar:
@@ -95,6 +109,61 @@ const generateMotion = {
 };
 
 /**
+ * Filas de la lista. Memorizado: el sidebar se vuelve a dibujar al escribir, en cada vista
+ * previa o al abrir una fila, y sin `memo` eso recorría los 196 motion.li.
+ */
+const SubjectList = memo(function SubjectList({
+  visible,
+  listKey,
+  manual,
+  onToggle,
+  dragEnabled,
+  placement,
+  actions,
+  rowStore,
+  canReset,
+  onReset,
+}) {
+  return (
+    <AnimatePresence initial={false} mode="popLayout">
+      {visible.map((m) => (
+        <motion.li key={m.codigo} data-subject={m.codigo} {...rowMotion} layoutDependency={listKey}>
+          {manual ? (
+            <ManualSubject
+              materia={m}
+              dragEnabled={dragEnabled}
+              placement={placement}
+              actions={actions}
+              rowStore={rowStore}
+            />
+          ) : (
+            <PlainRow materia={m} rowStore={rowStore} onToggle={onToggle} />
+          )}
+        </motion.li>
+      ))}
+      {visible.length === 0 && (
+        <motion.li
+          key="empty"
+          {...rowMotion}
+          className="px-3 py-10 text-center text-[15px] text-text-muted"
+        >
+          Sin resultados
+          {canReset && (
+            <button
+              type="button"
+              onClick={onReset}
+              className="mt-2 block w-full text-[15px] text-brand hover:opacity-75"
+            >
+              Restablecer filtros
+            </button>
+          )}
+        </motion.li>
+      )}
+    </AnimatePresence>
+  );
+});
+
+/**
  * Sidebar de materias.
  * Barra: título · buscar · opciones (modo + filtros) · limpiar. La lista se filtra por búsqueda y por
  * filtros con la misma animación. Al pie, el perfil: programa, facultad, tema y acento.
@@ -123,6 +192,40 @@ export function Sidebar(props) {
     [searching, results, materias, filters, mode, selected, gruposSeleccionados],
   );
   const count = materias.filter((m) => isChosen(m, props)).length;
+
+  /*
+   * Rendimiento con cientos de materias:
+   * - Las filas reciben acciones estables (leen las props más recientes de un ref), así que
+   *   `memo` las salta cuando cambia algo ajeno (ej. cada vista previa en la semana).
+   * - Solo la fila abierta recibe `events` (para calcular sus grupos).
+   * - La lista solo se vuelve a medir cuando cambia lo que muestra (`listKey`).
+   */
+  const latest = useRef(props);
+  useEffect(() => {
+    latest.current = props;
+  });
+  const actions = useMemo(
+    () => ({
+      choose: (m, n) => latest.current.onChooseGroup?.(m, n),
+      preview: (m, g) => latest.current.onPreview?.(m, g),
+      drag: (m) => latest.current.onDragSubject?.(m),
+    }),
+    [],
+  );
+  const [rowStore] = useState(() =>
+    createRowStore({ events: props.events, chosen: gruposSeleccionados, selected }),
+  );
+  useEffect(() => {
+    rowStore.setEvents(props.events);
+  }, [rowStore, props.events]);
+  useEffect(() => {
+    rowStore.setChosen(gruposSeleccionados);
+  }, [rowStore, gruposSeleccionados]);
+  useEffect(() => {
+    rowStore.setSelected(selected);
+  }, [rowStore, selected]);
+  const resetFilters = useCallback(() => setFilters(DEFAULT_FILTERS), [setFilters]);
+  const listKey = useMemo(() => visible.map((m) => m.codigo).join(","), [visible]);
 
   // Enter en el buscador: en automático marca la primera; en manual abre sus grupos.
   const submit = () => {
@@ -204,35 +307,18 @@ export function Sidebar(props) {
         ref={listRef}
         className="scroll-soft relative min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-2 pb-2"
       >
-        <AnimatePresence initial={false} mode="popLayout">
-          {visible.map((m) => (
-            <motion.li key={m.codigo} data-subject={m.codigo} {...rowMotion}>
-              {manual ? (
-                <ManualSubject materia={m} props={props} />
-              ) : (
-                <PlainRow materia={m} selected={!!selected[m.codigo]} onToggle={onToggle} />
-              )}
-            </motion.li>
-          ))}
-          {visible.length === 0 && (
-            <motion.li
-              key="empty"
-              {...rowMotion}
-              className="px-3 py-10 text-center text-[15px] text-text-muted"
-            >
-              Sin resultados
-              {filtersActive(filters) && (
-                <button
-                  type="button"
-                  onClick={() => setFilters(DEFAULT_FILTERS)}
-                  className="mt-2 block w-full text-[15px] text-brand hover:opacity-75"
-                >
-                  Restablecer filtros
-                </button>
-              )}
-            </motion.li>
-          )}
-        </AnimatePresence>
+        <SubjectList
+          visible={visible}
+          listKey={listKey}
+          manual={manual}
+          onToggle={onToggle}
+          dragEnabled={!!drag?.subjects}
+          placement={props.groupsPlacement || "side"}
+          actions={actions}
+          rowStore={rowStore}
+          canReset={filtersActive(filters)}
+          onReset={resetFilters}
+        />
       </ul>
 
       {/* Generar nace de la nada: se abre su espacio, un punto crece hasta ser el botón
