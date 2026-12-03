@@ -1,6 +1,7 @@
 services:
   app:
-    image: ghcr.io/arge2004/schedule-generator-udea:latest
+    # Imagen que publica .github/workflows/deploy.yaml (GHCR la nombra en minúsculas).
+    image: ghcr.io/s4nt14g0v/schedule-generator-udea:latest
     container_name: schedule-generator
     restart: unless-stopped
     ports:

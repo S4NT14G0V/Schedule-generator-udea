@@ -7,6 +7,14 @@ COPY frontend/package*.json ./
 RUN npm ci
 
 COPY frontend/ ./
+
+# Datos reales del backend y API en el mismo origen (/api), servida por este mismo
+# contenedor. Sin esto, el frontend usaría los datos de prueba. Se pueden cambiar con
+# --build-arg (ej. VITE_USE_MOCK_DATA=true para una demo sin scraping).
+ARG VITE_USE_MOCK_DATA=false
+ARG VITE_API_URL=
+ENV VITE_USE_MOCK_DATA=$VITE_USE_MOCK_DATA     VITE_API_URL=$VITE_API_URL
+
 RUN npm run build
 
 # Stage 2: Backend
