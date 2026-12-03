@@ -17,6 +17,14 @@ export const useMateriasStore = create(
     }),
     {
       name: "udea-schedule-store",
+      // v2: arrastrar materias y crear bloques apagados por defecto para todos (la v1 los
+      // había encendido). Después se respeta lo que cada uno elija.
+      version: 2,
+      migrate: (persisted, version) => {
+        const p = persisted || {};
+        if (version < 2) return { ...p, dragSubjects: false, dragBlocks: false };
+        return p;
+      },
       partialize: (state) => ({
         materias: state.materias,
         facultad: state.facultad,
@@ -35,7 +43,20 @@ export const useMateriasStore = create(
         horaMinima: state.horaMinima,
         evitarHuecos: state.evitarHuecos,
         darkTheme: state.darkTheme,
+        theme: state.theme,
+        accent: state.accent,
+        dragSubjects: state.dragSubjects,
+        dragBlocks: state.dragBlocks,
       }),
+      // Quien venía del diseño anterior con modo oscuro lo conserva.
+      merge: (persisted, current) => {
+        const p = persisted || {};
+        return {
+          ...current,
+          ...p,
+          theme: p.theme ?? (p.darkTheme ? "dark" : current.theme),
+        };
+      },
     },
   ),
 );

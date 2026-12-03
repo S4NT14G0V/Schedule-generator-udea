@@ -14,3 +14,8 @@ coverage
 .nyc_output
 dist
 build
+# Los .env del frontend son para desarrollo local: la imagen se configura con ARG/ENV
+# en el Dockerfile (si entraran, .env.production apuntaría a otro servidor).
+frontend/.env
+frontend/.env.*
+!frontend/.env.example

@@ -2,6 +2,19 @@
  * Slice para gestionar el estado visual, tema, navegación móvil, drag and drop e interactividad.
  */
 export const createUiSlice = (set) => ({
+  // Apariencia (diseño nuevo): tema "light" | "dark" | "system" y color de acento.
+  theme: "light",
+  accent: "blue",
+  setTheme: (theme) => set({ theme }),
+  setAccent: (accent) => set({ accent }),
+
+  // Arrastrar (diseño nuevo): materias a la semana y bloques personales. Apagados por
+  // defecto; se encienden en Opciones › Horario › Arrastrar.
+  dragSubjects: false,
+  dragBlocks: false,
+  setDragSubjects: (value) => set({ dragSubjects: !!value }),
+  setDragBlocks: (value) => set({ dragBlocks: !!value }),
+
   // Tema visual
   darkTheme: false,
   themeSyncEnabled: false,

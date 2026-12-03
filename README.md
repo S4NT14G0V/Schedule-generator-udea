@@ -33,26 +33,21 @@ Aplicación web moderna y de alto rendimiento para generar, personalizar y optim
 
 ## Estructura del Proyecto
 
-El proyecto sigue una arquitectura desacoplada basada en módulos de dominio (**Feature-First** en el frontend y **MVC/Service** en el backend):
+El proyecto sigue una arquitectura desacoplada con un sistema de diseño propio en el frontend y **MVC/Service** en el backend:
 
 ```
 Schedule-generator-udea/
 ├── frontend/                     # Aplicación de usuario (SPA con React + Vite)
 │   ├── src/
-│   │   ├── features/             # Módulos organizados por dominio funcional
-│   │   │   ├── auth/             # Fondo interactivo Dither, login y selección de programa
-│   │   │   ├── schedule/         # Grilla de horarios, overlays de hover/drop, toolbars y exportación
-│   │   │   ├── sidebar/          # Buscador, navegación A-Z, filtros avanzados y popovers
-│   │   │   ├── subject/          # Tarjetas de materias, grupos, cupos y cálculo de conflictos
-│   │   │   ├── mobile/           # Componentes adaptados para dispositivos móviles
-│   │   │   └── ui/               # Componentes atómicos base (Botones, Switches, Modales, Tooltips)
+│   │   ├── design/               # Sistema de diseño (tokens, componentes, morph, avisos, íconos)
+│   │   │   └── schedule/         # Semana, materia con popover de grupos, paginador
+│   │   ├── app/                  # Inicio, espacio de trabajo, barra lateral, exportación
 │   │   ├── store/                # Estado global centralizado con Zustand (Slices modulares)
 │   │   │   ├── materias.store.js
 │   │   │   └── slices/           # materias.slice, schedule.slice, ui.slice
 │   │   ├── services/             # Clientes HTTP y conexión con la API
 │   │   ├── data/                 # Dataset simulado (MOCK_DATA) para desarrollo offline
-│   │   ├── icons/                # Iconos SVG vectoriales optimizados
-│   │   └── index.css             # Configuración Tailwind CSS y temas de color
+│   │   └── stories/              # Historias de Storybook
 │   ├── .env.example              # Plantilla de variables de entorno para el frontend
 │   └── package.json
 │
@@ -126,12 +121,30 @@ npm run build
 npm start
 ```
 
+### 5. Despliegue (Render)
+
+Todo corre en **un solo servicio**: el `Dockerfile` compila el frontend con datos reales y
+Express lo sirve junto con la API (`/api`) en el mismo origen.
+
+1. En [Render](https://render.com), **New → Blueprint** y elige este repositorio. Render lee
+   `render.yaml` y crea el servicio web (Docker, plan gratis, salud en `/api/health`).
+2. Cada push a `main` vuelve a desplegar solo.
+
+> En el plan gratis el servicio se "duerme" tras un rato sin uso; la primera visita después
+> tarda unos segundos en despertar.
+
+Para probar la misma imagen en local (con Docker Desktop abierto):
+
+```bash
+docker compose up --build   # http://localhost:3000
+```
+
 ---
 
 ## Tecnologías Utilizadas
 
 - **Frontend:** [React 19](https://react.dev/), [Vite](https://vitejs.dev/), [Tailwind CSS](https://tailwindcss.com/), [Framer Motion](https://www.framer.com/motion/), [Zustand](https://zustand-demo.pmnd.rs/), [html2canvas](https://html2canvas.hertzen.com/), [jsPDF](https://github.com/parallax/jsPDF).
-- **Backend:** [Node.js](https://nodejs.org/), [Express](https://expressjs.com/), [Playwright](https://playwright.dev/) (navegador Chromium headless para scraping de portales académicos).
+- **Backend:** [Node.js](https://nodejs.org/), [Express](https://expressjs.com/), [jsdom](https://github.com/jsdom/jsdom) (scraping de portales académicos).
 - **Calidad de Código:** ESLint con reglas de React y Hooks.
 
 ---

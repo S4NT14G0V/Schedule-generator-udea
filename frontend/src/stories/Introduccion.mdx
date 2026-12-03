@@ -1,0 +1,24 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+
+<Meta title="Introducción" />
+
+# Nuevo diseño
+
+Laboratorio para probar **por separado** cada pieza del nuevo diseño del generador de horarios.
+Inspirado en Apple: fondo blanco, grises fríos, un solo color de acento y mucho espacio en blanco.
+
+- **Fundamentos** — colores (tokens), tipografía, radios y sombras.
+- **Componentes** — botones, campos, controles segmentados, interruptores y el modal que nace de su botón.
+- **Horario** — piezas propias del dominio: fila de materia, vista semanal y paginación.
+- **Páginas** — las pantallas completas de la app (`/`).
+
+Usa el selector **Tema** de la barra superior para ver cada historia en modo claro u oscuro.
+
+## Reglas cortas
+
+1. Solo tokens: `bg-background`, `bg-surface-muted`, `text-text-muted`, `bg-brand`… nunca hex sueltos.
+2. Un único botón `primary` por pantalla.
+3. Botones de ícono siempre con `label` (tooltip + `aria-label`).
+4. Animaciones solo con `transform` y `opacity`.
+
+La guía completa está en `.agents/skills/new-design/SKILL.md`. Todo se importa desde `@/design`.

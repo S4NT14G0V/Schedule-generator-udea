@@ -5,7 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist']),
+  globalIgnores(['dist', 'storybook-static']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [
@@ -26,5 +26,10 @@ export default defineConfig([
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]|motion' }],
       'react-hooks/preserve-manual-memoization': 'warn',
     },
+  },
+  {
+    // Historias y configuración de Storybook exportan metadatos, no solo componentes.
+    files: ['.storybook/**/*.{js,jsx}', 'src/stories/**/*.{js,jsx}'],
+    rules: { 'react-refresh/only-export-components': 'off' },
   },
 ])

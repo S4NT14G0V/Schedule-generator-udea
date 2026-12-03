@@ -1,0 +1,156 @@
+/*
+ * Nuevo diseño — estilo Apple, minimalista.
+ * Única fuente de verdad de colores, tipografía, radios y sombras.
+ * Guía: .agents/skills/new-design/SKILL.md
+ */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark, .dark *));
+
+/* ---------- Tokens (claro por defecto) ---------- */
+:root {
+  --background: #ffffff;
+  --surface-muted: #f5f5f7;
+  --surface-raised: #ffffff;
+  --foreground: #1d1d1f;
+  --text-secondary: #424245;
+  --text-muted: #86868b;
+  --border: #e3e3e8;
+  --border-subtle: #ededf0;
+  --brand: #0071e3;
+  --brand-hover: #0077ed;
+  --brand-subtle: color-mix(in srgb, var(--brand) 10%, transparent);
+  --on-brand: #ffffff;
+  --destructive: #e30000;
+  --hover: rgb(0 0 0 / 0.05);
+  --overlay: rgb(0 0 0 / 0.28);
+
+  --shadow-resting: 0 0 0 1px rgb(0 0 0 / 0.04), 0 1px 2px rgb(0 0 0 / 0.04);
+  --shadow-raised:
+    0 0 0 1px rgb(0 0 0 / 0.03), 0 2px 6px rgb(0 0 0 / 0.05), 0 8px 24px -8px rgb(0 0 0 / 0.08);
+  --shadow-floating:
+    0 0 0 1px rgb(0 0 0 / 0.04), 0 12px 32px -8px rgb(0 0 0 / 0.14),
+    0 32px 72px -16px rgb(0 0 0 / 0.18);
+
+  --font-apple:
+    -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Inter", "Helvetica Neue",
+    system-ui, sans-serif;
+
+  color-scheme: light;
+}
+
+/* Oscuro con un poco de luz (como las ventanas de macOS): el negro puro cansaba y hacía
+ * que todo se viera hundido. Fondo, superficies y bordes suben un escalón cada uno. */
+.dark {
+  --background: #1b1b1d;
+  --surface-muted: #2a2a2d;
+  --surface-raised: #262629;
+  --foreground: #f5f5f7;
+  --text-secondary: #c7c7cc;
+  --text-muted: #98989d;
+  --border: #3d3d40;
+  --border-subtle: #313134;
+  --brand: #2997ff;
+  --brand-hover: #47a6ff;
+  --on-brand: #ffffff;
+  --destructive: #ff453a;
+  --hover: rgb(255 255 255 / 0.07);
+  --overlay: rgb(0 0 0 / 0.4);
+
+  --shadow-resting: 0 0 0 1px rgb(255 255 255 / 0.06);
+  --shadow-raised: 0 0 0 1px rgb(255 255 255 / 0.07), 0 8px 24px -8px rgb(0 0 0 / 0.6);
+  --shadow-floating: 0 0 0 1px rgb(255 255 255 / 0.08), 0 32px 72px -16px rgb(0 0 0 / 0.8);
+
+  color-scheme: dark;
+}
+
+/* Mapea los tokens a clases de Tailwind: bg-background, text-text-muted, bg-brand… */
+@theme inline {
+  --color-background: var(--background);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-raised: var(--surface-raised);
+  --color-foreground: var(--foreground);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-subtle: var(--brand-subtle);
+  --color-on-brand: var(--on-brand);
+  --color-destructive: var(--destructive);
+  --color-hover: var(--hover);
+  --color-overlay: var(--overlay);
+
+  --font-sans: var(--font-apple);
+}
+
+/* ---------- Base ---------- */
+html,
+body {
+  margin: 0;
+  height: 100%;
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-apple);
+  font-size: 15px;
+  line-height: 1.47;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+#root {
+  height: 100%;
+}
+
+/* En la capa base para que las utilidades (outline-none, etc.) puedan anularlo. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  /* Todo lo clicable con mano (Tailwind v4 ya no la pone en los botones). En la capa base:
+   * las utilidades de cursor (cursor-grab, cursor-crosshair…) siguen ganando. */
+  button,
+  a[href],
+  label[for],
+  summary,
+  [role="button"],
+  [role="option"],
+  [role="menuitem"],
+  [role="radio"],
+  [role="checkbox"],
+  [role="switch"],
+  [role="tab"],
+  [role="combobox"] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+}
+
+::selection {
+  background: var(--brand-subtle);
+}
+
+/* Scroll discreto, al estilo macOS */
+.scroll-soft {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--text-muted) 40%, transparent) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
