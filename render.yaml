@@ -1,0 +1,21 @@
+# Blueprint de Render: un solo servicio con el frontend y el backend.
+# El Dockerfile compila el frontend (datos reales, API en el mismo origen) y Express lo
+# sirve junto con /api. Render despliega solo en cada push a main.
+services:
+  - type: web
+    name: schedule-generator-udea
+    runtime: docker
+    repo: https://github.com/S4NT14G0V/Schedule-generator-udea
+    branch: main
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3000"
+      - key: CORS_ORIGIN
+        value: "*"

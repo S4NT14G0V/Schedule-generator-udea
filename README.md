@@ -121,12 +121,30 @@ npm run build
 npm start
 ```
 
+### 5. Despliegue (Render)
+
+Todo corre en **un solo servicio**: el `Dockerfile` compila el frontend con datos reales y
+Express lo sirve junto con la API (`/api`) en el mismo origen.
+
+1. En [Render](https://render.com), **New → Blueprint** y elige este repositorio. Render lee
+   `render.yaml` y crea el servicio web (Docker, plan gratis, salud en `/api/health`).
+2. Cada push a `main` vuelve a desplegar solo.
+
+> En el plan gratis el servicio se "duerme" tras un rato sin uso; la primera visita después
+> tarda unos segundos en despertar.
+
+Para probar la misma imagen en local (con Docker Desktop abierto):
+
+```bash
+docker compose up --build   # http://localhost:3000
+```
+
 ---
 
 ## Tecnologías Utilizadas
 
 - **Frontend:** [React 19](https://react.dev/), [Vite](https://vitejs.dev/), [Tailwind CSS](https://tailwindcss.com/), [Framer Motion](https://www.framer.com/motion/), [Zustand](https://zustand-demo.pmnd.rs/), [html2canvas](https://html2canvas.hertzen.com/), [jsPDF](https://github.com/parallax/jsPDF).
-- **Backend:** [Node.js](https://nodejs.org/), [Express](https://expressjs.com/), [Playwright](https://playwright.dev/) (navegador Chromium headless para scraping de portales académicos).
+- **Backend:** [Node.js](https://nodejs.org/), [Express](https://expressjs.com/), [jsdom](https://github.com/jsdom/jsdom) (scraping de portales académicos).
 - **Calidad de Código:** ESLint con reglas de React y Hooks.
 
 ---
